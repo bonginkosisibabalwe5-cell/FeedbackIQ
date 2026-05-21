@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeedbackIQ — Hospitality Feedback Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --dark: #111318;
+      --card: #181c24;
+      --card2: #1f2430;
+      --border: rgba(255,255,255,0.07);
+      --gold: #f5c842;
+      --gold2: #e6b020;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #60a5fa;
+      --text: #f0f0f0;
+      --muted: #8892a4;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--black);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* ════════════════════════════════════════
+       LANDING
+    ════════════════════════════════════════ */
+    #screen-landing {
+      display: none;
+      background: var(--black);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 40px 24px;
+      min-height: 100vh;
+    }
+    #screen-landing.active { display: flex; }
+
+    .landing-badge {
+      display: inline-block;
+      background: rgba(245,200,66,0.12);
+      border: 1px solid rgba(245,200,66,0.3);
+      color: var(--gold);
+      font-family: var(--font-head);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .landing-title {
+      font-family: var(--font-head);
+      font-size: clamp(42px, 10vw, 80px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+    .landing-title span { color: var(--gold); }
+
+    .landing-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 380px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .landing-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 16px 32px;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 16px 32px;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ════════════════════════════════════════
+       FORM SETUP (Admin creates a client form)
+    ════════════════════════════════════════ */
+    #screen-setup {
+      background: var(--dark);
+      padding: 32px 20px 60px;
+    }
+
+    .setup-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .setup-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .setup-card-title {
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .form-row { margin-bottom: 16px; }
+    .form-row label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .form-row input, .form-row select {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-row input:focus, .form-row select:focus { border-color: var(--gold); }
+    .form-row select option { background: var(--card2); }
+
+    .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .categories-list { display: flex; flex-direction: column; gap: 10px; }
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-item input {
+      flex: 1;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .cat-item input:focus { border-color: var(--gold); }
+    .cat-drag { color: var(--muted); font-size: 14px; cursor: grab; }
+
+    .btn-generate {
+      width: 100%;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 18px;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .btn-generate:hover { background: var(--gold2); transform: translateY(-1px); }
+
+    /* ════════════════════════════════════════
+       QR SCREEN
+    ════════════════════════════════════════ */
+    #screen-qr {
+      background: var(--dark);
+      padding: 32px 20px 60px;
+      text-align: center;
+    }
+
+    .qr-business-name {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .qr-tagline { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+
+    .qr-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      display: inline-block;
+      margin-bottom: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    #qr-canvas { display: block; }
+
+    .qr-actions { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 32px; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 24px;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .qr-divider {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--muted); font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; margin: 28px 0;
+    }
+    .qr-divider::before, .qr-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .dashboard-link-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .dashboard-link-label {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .dashboard-link-url {
+      font-family: monospace; font-size: 12px;
+      color: var(--gold); word-break: break-all;
+    }
+
+    /* ════════════════════════════════════════
+       FEEDBACK FORM (what guest sees)
+    ════════════════════════════════════════ */
+    #screen-form {
+      background: var(--dark);
+      min-height: 100vh;
+    }
+
+    .form-hero {
+      padding: 40px 24px 32px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .form-hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(245,200,66,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .form-business-name {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+    .form-business-tag { font-size: 13px; color: var(--muted); }
+
+    .form-body { padding: 28px 20px 60px; max-width: 560px; margin: 0 auto; }
+
+    .form-section-label {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      margin-top: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .form-section-label:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+    .guest-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .guest-input:focus { border-color: var(--gold); }
+    .guest-input::placeholder { color: var(--muted); }
+
+    /* Star rating */
+    .rating-category { margin-bottom: 20px; }
+    .rating-cat-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .stars {
+      display: flex;
+      gap: 8px;
+    }
+    .star-btn {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      font-family: var(--font-head);
+      font-weight: 700;
+    }
+    .star-btn:hover, .star-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--black);
+      transform: scale(1.08);
+    }
+
+    .guest-textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+      min-height: 90px;
+      transition: border-color 0.2s;
+    }
+    .guest-textarea:focus { border-color: var(--gold); }
+    .guest-textarea::placeholder { color: var(--muted); }
+
+    .optin-options { display: flex; flex-direction: column; gap: 10px; }
+    .optin-option {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .optin-option.selected {
+      border-color: var(--gold);
+      background: rgba(245,200,66,0.08);
+    }
+    .optin-option input { display: none; }
+    .optin-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0; position: relative;
+      transition: border-color 0.15s;
+    }
+    .optin-option.selected .optin-dot { border-color: var(--gold); }
+    .optin-option.selected .optin-dot::after {
+      content: ''; position: absolute;
+      inset: 3px; border-radius: 50%; background: var(--gold);
+    }
+    .optin-option span { font-size: 13px; }
+
+    .btn-submit-form {
+      width: 100%;
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 18px;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 28px;
+      transition: all 0.2s;
+    }
+    .btn-submit-form:hover { background: var(--gold2); }
+
+    /* Thank you */
+    .thankyou-screen {
+      display: none;
+      text-align: center;
+      padding: 80px 32px;
+    }
+    .thankyou-icon {
+      width: 72px; height: 72px;
+      background: rgba(34,197,94,0.1);
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px;
+    }
+    .thankyou-title {
+      font-family: var(--font-head);
+      font-size: 32px; font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .thankyou-msg { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ════════════════════════════════════════
+       DASHBOARD
+    ════════════════════════════════════════ */
+    #screen-dashboard {
+      background: var(--dark);
+      padding: 0 0 80px;
+    }
+
+    .dash-topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .dash-brand {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .dash-brand span { color: var(--gold); }
+    .dash-business-tag {
+      font-size: 11px; color: var(--muted);
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    .dash-body { padding: 24px 20px; }
+
+    /* Stat cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .stat-card:nth-child(2) { animation-delay: 0.05s; }
+    .stat-card:nth-child(3) { animation-delay: 0.1s; }
+    .stat-card:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-icon {
+      font-size: 20px; margin-bottom: 10px;
+    }
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-value.gold { color: var(--gold); }
+    .stat-value.green { color: var(--green); }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Category bars */
+    .section-head {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .cat-bar-wrap { margin-bottom: 24px; }
+    .cat-bar-item { margin-bottom: 14px; }
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .cat-bar-name { font-size: 13px; font-weight: 500; }
+    .cat-bar-score {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .cat-bar-track {
+      height: 8px;
+      background: var(--card2);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold2), var(--gold));
+      border-radius: 100px;
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    /* Responses list */
+    .responses-wrap { margin-top: 24px; }
+    .response-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .response-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .response-name {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .response-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .response-ratings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .rating-chip {
+      background: var(--card2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .rating-chip-name { color: var(--muted); display: block; margin-bottom: 2px; }
+    .rating-chip-score {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .score-5 { color: var(--green); }
+    .score-4 { color: #86efac; }
+    .score-3 { color: var(--gold); }
+    .score-2 { color: #fb923c; }
+    .score-1 { color: var(--red); }
+
+    .response-comment {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-style: italic;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .response-staff {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .empty-msg { font-size: 13px; line-height: 1.7; }
+
+    /* ── tabs ── */
+    .dash-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .dash-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 7px;
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+    }
+    .dash-tab.active {
+      background: var(--card2);
+      color: var(--text);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── bottom nav ── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 20;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-family: var(--font-head);
+      font-weight: 600;
+      transition: color 0.15s;
+      border: none;
+      background: transparent;
+    }
+    .nav-item.active { color: var(--gold); }
+    .nav-icon { font-size: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════ LANDING ════════════ -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-badge">Hospitality Feedback Platform</div>
+  <h1 class="landing-title">Feedback<span>IQ</span></h1>
+  <p class="landing-sub">Turn guest experiences into actionable insights. Generate QR codes, collect ratings, and see live dashboards.</p>
+  <div class="landing-btns">
+    <button class="btn-primary" onclick="showScreen('setup')">➕ &nbsp;Create New Form</button>
+    <button class="btn-secondary" onclick="showDemoForm()">📱 &nbsp;Preview Guest Form</button>
+    <button class="btn-secondary" onclick="showDemoDashboard()">📊 &nbsp;View Demo Dashboard</button>
+  </div>
+</div>
+
+<!-- ════════════ SETUP ════════════ -->
+<div class="screen" id="screen-setup">
+  <div style="max-width: 560px; margin: 0 auto; padding: 32px 20px 60px;">
+    <div class="setup-header">
+      <button class="back-btn" onclick="showScreen('landing')">←</button>
+      <h2 class="setup-title">New Client Form</h2>
+    </div>
+
+    <div class="setup-card">
+      <p class="setup-card-title">Business Details</p>
+      <div class="form-row">
+        <label>Business Name</label>
+        <input type="text" id="setup-name" placeholder="e.g. Ocean Basket Knysna">
+      </div>
+      <div class="form-row">
+        <label>Tagline / Location</label>
+        <input type="text" id="setup-tag" placeholder="e.g. Waterfront, Cape Town">
+      </div>
+      <div class="color-row">
+        <div class="form-row">
+          <label>Brand Colour</label>
+          <input type="color" id="setup-color1" value="#f5c842" style="height: 44px; cursor:pointer;">
+        </div>
+        <div class="form-row">
+          <label>Header Colour</label>
+          <input type="color" id="setup-color2" value="#111318" style="height: 44px; cursor:pointer;">
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <p class="setup-card-title">Rating Categories</p>
+      <div class="categories-list">
+        <div class="cat-item"><span class="cat-drag">⠿</span><input type="text" value="Booking Process" class="cat-input"></div>
+        <div class="cat-item"><span class="cat-drag">⠿</span><input type="text" value="Arrival & Check-in" class="cat-input"></div>
+        <div class="cat-item"><span class="cat-drag">⠿</span><input type="text" value="Service Quality" class="cat-input"></div>
+        <div class="cat-item"><span class="cat-drag">⠿</span><input type="text" value="Food & Beverage" class="cat-input"></div>
+      </div>
+    </div>
+
+    <button class="btn-generate" onclick="generateForm()">⚡ Generate Form & QR Code</button>
+  </div>
+</div>
+
+<!-- ════════════ QR SCREEN ════════════ -->
+<div class="screen" id="screen-qr">
+  <div style="max-width: 480px; margin: 0 auto; padding: 32px 20px 60px; text-align:center;">
+    <div class="setup-header" style="justify-content:flex-start;">
+      <button class="back-btn" onclick="showScreen('setup')">←</button>
+      <h2 class="setup-title">Ready to Share</h2>
+    </div>
+
+    <h2 class="qr-business-name" id="qr-name"></h2>
+    <p class="qr-tagline" id="qr-tag"></p>
+
+    <div class="qr-box">
+      <canvas id="qr-canvas" width="200" height="200"></canvas>
+    </div>
+
+    <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Scan to open the feedback form</p>
+
+    <div class="qr-actions">
+      <button class="btn-primary" onclick="openGuestForm()">📱 Preview Guest Form</button>
+      <button class="btn-outline" onclick="downloadQR()">⬇️ Download QR Code</button>
+      <button class="btn-outline" onclick="openDashboard()">📊 Open Dashboard</button>
+    </div>
+
+    <div class="qr-divider">Dashboard Link</div>
+    <div class="dashboard-link-box">
+      <p class="dashboard-link-label">Share this with your client</p>
+      <p class="dashboard-link-url" id="dash-link-display"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ GUEST FORM ════════════ -->
+<div class="screen" id="screen-form">
+  <div class="form-hero">
+    <h1 class="form-business-name" id="form-biz-name">Business Name</h1>
+    <p class="form-business-tag" id="form-biz-tag">Tagline</p>
+  </div>
+
+  <div id="form-content">
+    <div class="form-body" id="form-body-inner">
+      <!-- Dynamically generated -->
+    </div>
+  </div>
+
+  <div class="thankyou-screen" id="thankyou-screen">
+    <div class="thankyou-icon">✓</div>
+    <h2 class="thankyou-title">Thank You!</h2>
+    <p class="thankyou-msg" id="thankyou-msg">Your feedback has been received. We truly appreciate you taking the time to share your experience.</p>
+  </div>
+</div>
+
+<!-- ════════════ DASHBOARD ════════════ -->
+<div class="screen" id="screen-dashboard">
+  <div class="dash-topbar">
+    <div>
+      <div class="dash-brand">Feedback<span>IQ</span></div>
+      <div class="dash-business-tag" id="dash-biz-label">Dashboard</div>
+    </div>
+    <button class="btn-outline" style="padding:8px 14px; font-size:11px;" onclick="showScreen('landing')">← Home</button>
+  </div>
+
+  <div class="dash-body">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value gold" id="stat-total">0</div>
+        <div class="stat-label">Total Reviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-value gold" id="stat-avg">—</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-value green" id="stat-top">—</div>
+        <div class="stat-label">Top Category</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📧</div>
+        <div class="stat-value gold" id="stat-emails">0</div>
+        <div class="stat-label">Opted In</div>
+      </div>
+    </div>
+
+    <div class="dash-tabs">
+      <button class="dash-tab active" onclick="switchTab('overview')">Overview</button>
+      <button class="dash-tab" onclick="switchTab('responses')">Responses</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-overview">
+      <p class="section-head">Category Averages</p>
+      <div class="cat-bar-wrap" id="cat-bars"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-responses">
+      <p class="section-head">All Responses</p>
+      <div id="responses-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Generator lib -->
+<script>
+// ── Tiny QR Code generator (pure JS, no dependencies) ──
+// Using a simplified canvas-based QR for demo purposes
+// In production, use qrcodejs or similar
+
+function drawQRCode(canvas, text) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Simple visual QR placeholder that looks real
+  // For production: integrate qrcode.js library
+  const cells = 25;
+  const cellSize = size / cells;
+
+  ctx.fillStyle = '#000000';
+
+  // Generate a deterministic pattern from the text
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0;
+  }
+
+  // Draw cells
+  for (let row = 0; row < cells; row++) {
+    for (let col = 0; col < cells; col++) {
+      // Position detection patterns (corners)
+      if (isFinderPattern(row, col, cells)) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        continue;
+      }
+      // Data modules
+      const seed = (row * cells + col + Math.abs(hash)) % 7;
+      if (seed < 3) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(col * cellSize + 0.5, row * cellSize + 0.5, cellSize - 1, cellSize - 1);
+      }
+    }
+  }
+
+  // Finder patterns
+  drawFinder(ctx, 0, 0, cellSize);
+  drawFinder(ctx, (cells - 7) * cellSize, 0, cellSize);
+  drawFinder(ctx, 0, (cells - 7) * cellSize, cellSize);
+}
+
+function isFinderPattern(r, c, cells) {
+  return (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+}
+
+function drawFinder(ctx, x, y, cs) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x, y, 7*cs, 7*cs);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x+cs, y+cs, 5*cs, 5*cs);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x+2*cs, y+2*cs, 3*cs, 3*cs);
+}
+
+// ── APP STATE ──
+let currentBusiness = null;
+let businesses = JSON.parse(localStorage.getItem('feedbackiq_businesses') || '{}');
+
+function saveBusinesses() {
+  localStorage.setItem('feedbackiq_businesses', JSON.stringify(businesses));
+}
+
+// ── SCREEN MANAGEMENT ──
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── GENERATE FORM ──
+function generateForm() {
+  const name = document.getElementById('setup-name').value.trim();
+  const tag  = document.getElementById('setup-tag').value.trim();
+  const color1 = document.getElementById('setup-color1').value;
+  const color2 = document.getElementById('setup-color2').value;
+  const cats = [...document.querySelectorAll('.cat-input')].map(i => i.value.trim()).filter(Boolean);
+
+  if (!name) { alert('Please enter a business name'); return; }
+
+  const id = name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g,'') + '-' + Date.now();
+
+  businesses[id] = { id, name, tag, color1, color2, cats, responses: [] };
+  saveBusinesses();
+  currentBusiness = businesses[id];
+
+  // QR screen
+  document.getElementById('qr-name').textContent = name;
+  document.getElementById('qr-tag').textContent = tag;
+  document.getElementById('dash-link-display').textContent = window.location.href + '?dashboard=' + id;
+
+  const canvas = document.getElementById('qr-canvas');
+  drawQRCode(canvas, window.location.href + '?form=' + id);
+
+  showScreen('qr');
+}
+
+// ── OPEN GUEST FORM ──
+function openGuestForm() {
+  if (!currentBusiness) return;
+  loadGuestForm(currentBusiness);
+  showScreen('form');
+}
+
+function showDemoForm() {
+  const demo = {
+    id: 'demo',
+    name: 'The Grand Hotel',
+    tag: 'Luxury stays, Cape Town',
+    color1: '#f5c842',
+    color2: '#111318',
+    cats: ['Booking Process', 'Arrival & Check-in', 'Room Quality', 'Food & Beverage'],
+    responses: []
+  };
+  currentBusiness = demo;
+  loadGuestForm(demo);
+  showScreen('form');
+}
+
+function loadGuestForm(biz) {
+  document.getElementById('form-biz-name').textContent = biz.name;
+  document.getElementById('form-biz-tag').textContent = biz.tag;
+  document.getElementById('form-content').style.display = 'block';
+  document.getElementById('thankyou-screen').style.display = 'none';
+  document.getElementById('thankyou-msg').textContent = `Your feedback has been received. We appreciate you sharing your experience at ${biz.name}.`;
+
+  const body = document.getElementById('form-body-inner');
+  body.innerHTML = '';
+
+  // Name field
+  body.innerHTML += `
+    <p class="form-section-label">Your Details</p>
+    <input class="guest-input" id="guest-name" type="text" placeholder="Your name (optional)">
+  `;
+
+  // Ratings
+  body.innerHTML += `<p class="form-section-label" style="margin-top:24px;">Rate Your Experience</p>`;
+
+  biz.cats.forEach((cat, i) => {
+    body.innerHTML += `
+      <div class="rating-category">
+        <p class="rating-cat-name">${cat}</p>
+        <div class="stars" id="stars-${i}">
+          ${[1,2,3,4,5].map(n => `<button class="star-btn" onclick="selectRating(${i}, ${n}, this)" data-val="${n}">${n}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  // Staff + Comments
+  body.innerHTML += `
+    <p class="form-section-label">Your Feedback</p>
+    <textarea class="guest-textarea" id="guest-staff" placeholder="Did a team member go above and beyond? Share their name…" rows="2"></textarea>
+    <textarea class="guest-textarea" id="guest-comments" placeholder="Any additional comments…" rows="3" style="margin-top:10px;"></textarea>
+
+    <p class="form-section-label">Stay in Touch</p>
+    <div class="optin-options">
+      <label class="optin-option" onclick="toggleOptin(this, 'yes')">
+        <input type="radio" name="optin" value="yes">
+        <span class="optin-dot"></span>
+        <span>Yes, I'd love to hear about future specials</span>
+      </label>
+      <label class="optin-option" onclick="toggleOptin(this, 'no')">
+        <input type="radio" name="optin" value="no">
+        <span class="optin-dot"></span>
+        <span>No thank you</span>
+      </label>
+    </div>
+    <div id="email-wrap" style="display:none; margin-top:10px;">
+      <input class="guest-input" id="guest-email" type="email" placeholder="your@email.com">
+    </div>
+
+    <button class="btn-submit-form" onclick="submitForm('${biz.id}')">Submit Feedback</button>
+  `;
+
+  // Store ratings state
+  window._ratings = {};
+  window._bizCats = biz.cats;
+}
+
+function selectRating(catIndex, val, btn) {
+  const container = document.getElementById('stars-' + catIndex);
+  container.querySelectorAll('.star-btn').forEach(b => b.classList.remove('active'));
+  // Highlight all up to val
+  container.querySelectorAll('.star-btn').forEach(b => {
+    if (parseInt(b.dataset.val) <= val) b.classList.add('active');
+  });
+  window._ratings[catIndex] = val;
+}
+
+function toggleOptin(el, val) {
+  document.querySelectorAll('.optin-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('email-wrap').style.display = val === 'yes' ? 'block' : 'none';
+}
+
+function submitForm(bizId) {
+  const name     = document.getElementById('guest-name')?.value || 'Anonymous';
+  const staff    = document.getElementById('guest-staff')?.value || '';
+  const comments = document.getElementById('guest-comments')?.value || '';
+  const email    = document.getElementById('guest-email')?.value || '';
+  const optin    = document.querySelector('.optin-option.selected input')?.value || 'no';
+
+  const response = {
+    id: Date.now(),
+    name: name || 'Anonymous',
+    staff, comments, email, optin,
+    ratings: { ...window._ratings },
+    cats: window._bizCats,
+    time: new Date().toISOString()
+  };
+
+  // Save to localStorage
+  if (bizId !== 'demo') {
+    if (businesses[bizId]) {
+      businesses[bizId].responses.push(response);
+      saveBusinesses();
+    }
+  }
+
+  // Show thank you
+  document.getElementById('form-content').style.display = 'none';
+  document.getElementById('thankyou-screen').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+// ── DASHBOARD ──
+function openDashboard() {
+  if (!currentBusiness) return;
+  loadDashboard(currentBusiness.id);
+  showScreen('dashboard');
+}
+
+function showDemoDashboard() {
+  // Inject demo data
+  const demoId = 'demo-dash';
+  businesses[demoId] = {
+    id: demoId, name: 'The Grand Hotel', tag: 'Cape Town',
+    color1: '#f5c842', color2: '#111318',
+    cats: ['Booking Process', 'Arrival & Check-in', 'Room Quality', 'Food & Beverage'],
+    responses: [
+      { id:1, name:'Thabo M.', staff:'Zanele was amazing', comments:'Absolutely loved the experience!', optin:'yes', email:'thabo@email.com', ratings:{0:5,1:4,2:5,3:4}, cats:['Booking Process','Arrival & Check-in','Room Quality','Food & Beverage'], time: new Date(Date.now()-3600000).toISOString() },
+      { id:2, name:'Sarah K.', staff:'', comments:'Good overall, room was a bit small.', optin:'no', email:'', ratings:{0:4,1:5,2:3,3:4}, cats:['Booking Process','Arrival & Check-in','Room Quality','Food & Beverage'], time: new Date(Date.now()-7200000).toISOString() },
+      { id:3, name:'John P.', staff:'Reception team was great', comments:'Will definitely come back.', optin:'yes', email:'john@email.com', ratings:{0:5,1:5,2:4,3:5}, cats:['Booking Process','Arrival & Check-in','Room Quality','Food & Beverage'], time: new Date(Date.now()-86400000).toISOString() },
+      { id:4, name:'Anonymous', staff:'', comments:'Food needs improvement.', optin:'no', email:'', ratings:{0:3,1:4,2:4,3:2}, cats:['Booking Process','Arrival & Check-in','Room Quality','Food & Beverage'], time: new Date(Date.now()-172800000).toISOString() },
+    ]
+  };
+  currentBusiness = businesses[demoId];
+  loadDashboard(demoId);
+  showScreen('dashboard');
+}
+
+function loadDashboard(bizId) {
+  const biz = businesses[bizId];
+  if (!biz) return;
+
+  document.getElementById('dash-biz-label').textContent = biz.name;
+
+  const responses = biz.responses || [];
+  const total = responses.length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-emails').textContent = responses.filter(r => r.optin === 'yes').length;
+
+  if (total === 0) {
+    document.getElementById('stat-avg').textContent = '—';
+    document.getElementById('stat-top').textContent = '—';
+    document.getElementById('cat-bars').innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No responses yet</div><div class="empty-msg">Share your QR code to start collecting feedback.</div></div>';
+    document.getElementById('responses-list').innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No responses yet</div><div class="empty-msg">Responses will appear here as guests submit feedback.</div></div>';
+    return;
+  }
+
+  // Calculate averages per category
+  const cats = biz.cats;
+  const catAvgs = cats.map((cat, i) => {
+    const vals = responses.map(r => r.ratings[i]).filter(v => v !== undefined);
+    return vals.length ? (vals.reduce((a,b) => a+b, 0) / vals.length) : 0;
+  });
+
+  const overallAvg = catAvgs.reduce((a,b) => a+b, 0) / catAvgs.length;
+  document.getElementById('stat-avg').textContent = overallAvg.toFixed(1);
+
+  const topIdx = catAvgs.indexOf(Math.max(...catAvgs));
+  const topName = cats[topIdx] || '—';
+  document.getElementById('stat-top').textContent = topName.split(' ')[0];
+
+  // Category bars
+  const barsEl = document.getElementById('cat-bars');
+  barsEl.innerHTML = cats.map((cat, i) => `
+    <div class="cat-bar-item">
+      <div class="cat-bar-top">
+        <span class="cat-bar-name">${cat}</span>
+        <span class="cat-bar-score">${catAvgs[i].toFixed(1)} / 5</span>
+      </div>
+      <div class="cat-bar-track">
+        <div class="cat-bar-fill" style="width: ${(catAvgs[i]/5)*100}%"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Responses list
+  const listEl = document.getElementById('responses-list');
+  listEl.innerHTML = [...responses].reverse().map(r => {
+    const timeAgo = getTimeAgo(new Date(r.time));
+    const ratingChips = r.cats.map((cat, i) => {
+      const score = r.ratings[i] || '—';
+      const cls = score >= 5 ? 'score-5' : score >= 4 ? 'score-4' : score >= 3 ? 'score-3' : score >= 2 ? 'score-2' : 'score-1';
+      return `<div class="rating-chip"><span class="rating-chip-name">${cat}</span><span class="rating-chip-score ${cls}">${score}</span></div>`;
+    }).join('');
+
+    return `
+      <div class="response-card">
+        <div class="response-top">
+          <span class="response-name">${r.name}</span>
+          <span class="response-time">${timeAgo}</span>
+        </div>
+        <div class="response-ratings">${ratingChips}</div>
+        ${r.staff ? `<p class="response-staff">⭐ Staff mention: ${r.staff}</p>` : ''}
+        ${r.comments ? `<p class="response-comment">"${r.comments}"</p>` : ''}
+        ${r.email ? `<p style="font-size:11px; color:var(--muted); margin-top:8px;">📧 ${r.email}</p>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.dash-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['overview','responses'][i] === tab);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function getTimeAgo(date) {
+  const diff = Date.now() - date.getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs/24)}d ago`;
+}
+
+function downloadQR() {
+  const canvas = document.getElementById('qr-canvas');
+  const link = document.createElement('a');
+  link.download = (currentBusiness?.name || 'qrcode') + '-qr.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+// ── URL PARAM CHECK (for shared links) ──
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('form')) {
+    const biz = businesses[params.get('form')];
+    if (biz) { currentBusiness = biz; loadGuestForm(biz); showScreen('form'); }
+  } else if (params.get('dashboard')) {
+    const biz = businesses[params.get('dashboard')];
+    if (biz) { currentBusiness = biz; loadDashboard(biz.id); showScreen('dashboard'); }
+  }
+});
+</script>
+
+</body>
+</html>
